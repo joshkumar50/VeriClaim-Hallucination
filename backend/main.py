@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import List, Optional
 import uvicorn
+import asyncio
 from dotenv import load_dotenv
 import os
 
@@ -215,40 +216,34 @@ async def verify_text(request: VerificationRequest):
                 summary={"verified": 0, "partially_verified": 0, "hallucinated": 0}
             )
         
-        # Step 2: Retrieve evidence and verify each claim
-        verified_claims = []
-        for idx, claim in enumerate(claims):
+        # Step 2: Retrieve evidence and verify each claim in parallel
+        async def verify_single_claim(idx, claim):
             try:
-                # Retrieve evidence
                 evidence = await evidence_retriever.retrieve_evidence(claim)
-                
-                # Verify claim
                 verification_result = await verifier.verify_claim(claim, evidence)
-                
-                # Score verification
                 score_result = scorer.score_verification(verification_result, evidence)
                 
-                verified_claims.append(ClaimVerification(
+                return ClaimVerification(
                     claim=claim,
                     status=score_result["status"],
                     confidence=score_result["confidence"],
                     evidence=score_result["evidence"],
                     explanation=score_result["explanation"],
                     sentence_index=idx
-                ))
+                )
             except Exception as e:
-                # Fallback for individual claim failures
-                import logging
-                logger = logging.getLogger(__name__)
                 logger.error(f"Error verifying claim '{claim}': {str(e)}", exc_info=True)
-                verified_claims.append(ClaimVerification(
+                return ClaimVerification(
                     claim=claim,
                     status="Hallucinated",
                     confidence=0.0,
                     evidence=[],
-                    explanation=f"Error during verification: {str(e)}",
+                    explanation=f"Error: {str(e)}",
                     sentence_index=idx
-                ))
+                )
+
+        # Execute concurrently
+        verified_claims = await asyncio.gather(*[verify_single_claim(i, c) for i, c in enumerate(claims)])
         
         # Calculate overall confidence
         if verified_claims:

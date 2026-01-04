@@ -77,20 +77,24 @@ npm start
 
 ## ✅ Relevant Screenshots
 
-### Reliable Verification
-![Verification Success](backend/screenshots/verification_success.png)
-*Demonstrating 98% confidence on historical facts with resolved pronouns.*
+### 1. Robust Hallucination Detection
+![Hallucination Example](backend/screenshots/hallucination_detect.png)
+*VeriClaim identifying multiple false claims and providing contradictory evidence snippets.*
 
-### Catching Hallucinations
-![Hallucination Detect](backend/screenshots/hallucination_detect.png)
-*Identifying and flagging false claims about tech industry figures.*
+### 2. High-Confidence Verification
+![Verification Example 1](backend/screenshots/verification_success1.png)
+*System successfully resolving complex historical facts with a 98% confidence score.*
+
+### 3. Contextual Pronoun Resolution
+![Verification Example 2](backend/screenshots/verification_success2.png)
+*Demonstrating the ability to resolve ambiguous pronouns (He/She/It) into standalone verifiable claims.*
 
 ---
 
 ### Why VeriClaim?
 - **Privacy First**: 100% local processing. No API keys, no data leaks.
 - **Transparency**: Every decision is linked to a transparent Wikipedia source.
-- **Speed**: Optimized for local Llama inference with intelligent caching.
+- **Speed**: Optimized for **Parallel Llama Inference** (async processing of all claims simultaneously).
 
 **Developer Contact**: [chittetijoshkumar@gmail.com](mailto:chittetijoshkumar@gmail.com)
 

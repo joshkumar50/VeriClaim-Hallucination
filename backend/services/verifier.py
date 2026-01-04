@@ -329,54 +329,40 @@ Explanation:"""
         Verify claim using LLM as the Factual Claim Verification Engine.
         Prioritizes common knowledge and evidence-based judgment.
         """
-        # Step 1: Smart Entity Resolution
-        # Only call LLM if pronouns are detected to save time
-        if self._needs_resolution(claim):
-            print(f"[INFO] Resolving pronouns for: {claim}")
-            clarified_claim = await self._resolve_entities(claim)
-        else:
-            clarified_claim = claim
+        # Note: redundant pronoun resolution call removed to save time.
+        # The prompt below is now more robust to contextual ambiguity.
         
-        if not self.embedder_available or not evidence:
-             pass
-
         valid_evidence = [e for e in evidence if e.get('text')]
-        evidence_text = "\n".join([f"- {e['text']}" for e in valid_evidence[:5]])
+        evidence_text = "\n".join([f"- {e['text']}" for e in valid_evidence[:3]])
         
         try:
-            # Simplified prompt for faster inference
-            prompt = f"""Verify this claim against common knowledge and evidence.
-
-Claim: "{clarified_claim}"
-
+            # High-performance prompt: Verifies and resolves context simultaneously
+            prompt = f"""Verify if this claim is factually true using common knowledge and evidence.
+            
+Claim: "{claim}"
 Evidence:
 {evidence_text}
 
 Rules:
-- Mark VERIFIED if it's widely known to be true
-- Mark PARTIALLY VERIFIED if mostly true but incomplete
-- Mark INSUFFICIENT EVIDENCE if unsure
-- Mark HALLUCINATED only if clearly false
+1. If the claim has ambiguous pronouns (He/She/It), use context to resolve them.
+2. Mark VERIFIED if widely known or supported by evidence.
+3. Mark HALLUCINATED if clearly false or contradicted.
+4. Mark INSUFFICIENT if no proof exists.
 
-Output format:
+Output exactly this format:
 STATUS: [Verified|Partially Verified|Insufficient Evidence|Hallucinated]
 CONFIDENCE: [0.0-1.0]
-REASON: [Brief justification]
+REASON: [Short explanation]"""
 
-Examples:
-"Paris is capital of France" -> STATUS: Verified
-"Einstein developed relativity" -> STATUS: Verified"""
             response = self.model.generate_content(prompt)
             text = response.text.strip()
             
             # Robust KV Parsing
             status = "Insufficient Evidence"
             confidence = 0.5
-            reasoning = "No reasoning provided."
+            reasoning = "Check evidence list."
             
             import re
-            
-            # Extract Status
             status_match = re.search(r'STATUS:\s*(.*)', text, re.IGNORECASE)
             if status_match:
                 raw_status = status_match.group(1).strip().lower()
@@ -385,36 +371,33 @@ Examples:
                 elif "hallucinated" in raw_status: status = "Hallucinated"
                 elif "verified" in raw_status: status = "Verified"
                 
-            # Extract Confidence
             conf_match = re.search(r'CONFIDENCE:\s*([\d\.]+)', text, re.IGNORECASE)
             if conf_match:
-                try:
-                    confidence = float(conf_match.group(1))
+                try: confidence = float(conf_match.group(1))
                 except: pass
                 
-            # Extract Reason
             reason_match = re.search(r'REASON:\s*(.*)', text, re.IGNORECASE | re.DOTALL)
-            if reason_match:
-                reasoning = reason_match.group(1).strip()
+            if reason_match: reasoning = reason_match.group(1).strip()
             
-            # Map status to booleans for compatibility
             verified = status == "Verified"
             partially_verified = status == "Partially Verified"
-            
-            # Force high confidence if Verified by Factual Engine
-            if verified:
-                confidence = 0.98
-            elif partially_verified and confidence < 0.75:
-                confidence = 0.85
+            if verified: confidence = 0.98
             
             return {
                 "verified": verified,
                 "partially_verified": partially_verified,
                 "confidence": confidence,
                 "reasoning": reasoning,
-                "original_claim": claim,
-                "clarified_claim": clarified_claim,
-                "llm_status": status # Pass explicit status
+                "llm_status": status
+            }
+
+        except Exception as e:
+            return {
+                "verified": False,
+                "partially_verified": False,
+                "confidence": 0.0,
+                "reasoning": f"Error: {str(e)}",
+                "llm_status": "Insufficient Evidence"
             }
 
         except Exception as e:

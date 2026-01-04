@@ -33,31 +33,17 @@ class ClaimExtractor:
         try:
             model = GenerativeModel('llama3.2')
             
-            prompt = f"""You are a strict text analyzer. Your goal is to DECOMPOSE the input text into atomic claims.
+            prompt = f"""You are a claim extractor. Extract factual claims from the text below.
             
-RULES:
-1. Extract claims EXACTLY as stated, BUT verify they are standalone.
-2. REPLACE nouns/pronouns so every claim makes sense in isolation.
-   - BAD: "It was released in 1991." (Who is it?)
-   - GOOD: "The Python programming language was released in 1991."
-   - BAD: "He was born in Germany."
-   - GOOD: "Albert Einstein was born in Germany."
-3. Do NOT correct false facts (e.g. if text says "Elon founded Apple", extract "Elon Musk founded Apple").
-4. Output specific atomic claims.
+STRICT RULES:
+1. Extract ONLY what is stated in the Input. Do NOT add outside knowledge.
+2. Do NOT correct the user's facts. If they say "Elon founded Apple", you MUST extract "Elon Musk founded Apple".
+3. Replace pronouns (He/She) with the subjects from the text.
+4. Output ONLY the claims as a list starting with "- ".
 
-Input Text:
-\"\"\"
-{text}
-\"\"\"
+Input Text: \"\"\"{text}\"\"\"
 
-Output format: One claim per line starting with "- "
-If the text contains no factual claims, return nothing.
-
-Example:
-Input: "Python is great. It was released in 1991."
-Output:
-- Python is great
-- Python was released in 1991"""
+Output:"""
             
             print(f"[DEBUG] Claim Extraction Input: {text[:100]}...")
             
