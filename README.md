@@ -19,10 +19,10 @@ Large Language Models (LLMs) often generate "hallucinations"—plausible but fac
 *Local-First Enterprise Solution (Ollama Integrated)*
 
 ## 5️⃣ 2-Minute Demonstration Video Link
-[Watch the Demonstration Video](https://your-video-link-here.com) 
+[Watch the Demonstration Video](https://drive.google.com/file/d/1b6l5oThsxR06nsfI-GADxaexxEgnKAhT/view?usp=drivesdk) 
 
 ## 6️⃣ PPT Link
-[Download Project Presentation](https://your-ppt-link-here.com)
+[Download Project Presentation](https://docs.google.com/presentation/d/1HV68Kfr_oljqWBA88wZUZAtOUMgRngLq/edit?usp=drivesdk&ouid=105968882836961082915&rtpof=true&sd=true)
 
 ---
 
@@ -87,7 +87,7 @@ npm start
 
 ### 3. Contextual Pronoun Resolution
 ![Verification Example 2](backend/screenshots/verification_success2.png)
-*Demonstrating the ability to resolve ambiguous pronouns (He/She/It) into standalone verifiable claims.*
+*Demonstrating the live proofs.*
 
 ---
 
