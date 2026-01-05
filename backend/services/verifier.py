@@ -336,23 +336,25 @@ Explanation:"""
         evidence_text = "\n".join([f"- {e['text']}" for e in valid_evidence[:3]])
         
         try:
-            # High-performance prompt: Verifies and resolves context simultaneously
-            prompt = f"""Verify if this claim is factually true using common knowledge and evidence.
+            # Ultra-decisive factual engine prompt
+            prompt = f"""Verify this claim as an expert fact-checker.
             
 Claim: "{claim}"
 Evidence:
 {evidence_text}
 
 Rules:
-1. If the claim has ambiguous pronouns (He/She/It), use context to resolve them.
-2. Mark VERIFIED if widely known or supported by evidence.
-3. Mark HALLUCINATED if clearly false or contradicted.
-4. Mark INSUFFICIENT if no proof exists.
+1. Resolve pronouns (He/She/It) based on context.
+2. Mark VERIFIED if historically/scientifically accurate.
+3. Mark HALLUCINATED if the claim is physically impossible, logically absurd, or contradicts well-known facts (e.g. "Great Wall made of plastic").
+4. Mark INSUFFICIENT EVIDENCE ONLY if the claim is highly specific and no evidence exists.
 
-Output exactly this format:
+You are an expert; trust your internal knowledge for obvious falsehoods!
+
+Output exactly:
 STATUS: [Verified|Partially Verified|Insufficient Evidence|Hallucinated]
 CONFIDENCE: [0.0-1.0]
-REASON: [Short explanation]"""
+REASON: [Short neutral explanation]"""
 
             response = self.model.generate_content(prompt)
             text = response.text.strip()
@@ -382,6 +384,7 @@ REASON: [Short explanation]"""
             verified = status == "Verified"
             partially_verified = status == "Partially Verified"
             if verified: confidence = 0.98
+            elif status == "Hallucinated": confidence = 0.98
             
             return {
                 "verified": verified,

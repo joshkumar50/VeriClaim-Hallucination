@@ -14,8 +14,10 @@ function VerificationResults({ results }) {
         return 'glass-tag-partial';
       case 'Hallucinated':
         return 'glass-tag-hallucinated';
+      case 'Insufficient Evidence':
+        return 'glass-tag-insufficient';
       default:
-        return 'bg-slate-700 text-slate-300 border-slate-600';
+        return 'bg-slate-700/50 text-slate-400 border border-slate-600/50';
     }
   };
 

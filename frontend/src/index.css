@@ -37,6 +37,10 @@
   .glass-tag-hallucinated {
     @apply bg-red-500/20 text-red-300 border border-red-500/30 backdrop-blur-sm;
   }
+  
+  .glass-tag-insufficient {
+    @apply bg-slate-500/20 text-slate-300 border border-slate-500/30 backdrop-blur-sm;
+  }
 }
 
 /* Custom Scrollbar */

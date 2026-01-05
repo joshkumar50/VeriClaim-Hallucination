@@ -27,16 +27,19 @@ function HighlightedText({ text, claims }) {
       let className = '';
       switch (status) {
         case 'Verified':
-          className = 'bg-green-100 text-green-900 border-l-4 border-green-500 px-2 py-1 rounded';
+          className = 'bg-green-500/20 text-green-300 border-l-2 border-green-500 px-2 py-0.5 rounded ml-1';
           break;
         case 'Partially Verified':
-          className = 'bg-yellow-100 text-yellow-900 border-l-4 border-yellow-500 px-2 py-1 rounded';
+          className = 'bg-yellow-500/20 text-yellow-300 border-l-2 border-yellow-500 px-2 py-0.5 rounded ml-1';
           break;
         case 'Hallucinated':
-          className = 'bg-red-100 text-red-900 border-l-4 border-red-500 px-2 py-1 rounded';
+          className = 'bg-red-500/20 text-red-300 border-l-2 border-red-500 px-2 py-0.5 rounded ml-1';
+          break;
+        case 'Insufficient Evidence':
+          className = 'bg-slate-500/20 text-slate-300 border-l-2 border-slate-500 px-2 py-0.5 rounded ml-1';
           break;
         default:
-          className = 'text-gray-700';
+          className = 'text-gray-400';
           break;
       }
       highlightedParts.push(
@@ -58,18 +61,22 @@ function HighlightedText({ text, claims }) {
       <p className="text-base leading-relaxed whitespace-pre-wrap">
         {highlightedParts}
       </p>
-      <div className="mt-4 flex flex-wrap gap-2 text-sm">
-        <span className="inline-flex items-center px-2 py-1 rounded bg-green-100 text-green-800">
-          <span className="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+      <div className="mt-6 flex flex-wrap gap-4 text-xs font-semibold uppercase tracking-widest opacity-80">
+        <span className="flex items-center text-green-400">
+          <span className="w-2 h-2 bg-green-500 rounded-full mr-2 shadow-[0_0_8px_rgba(34,197,94,0.6)]"></span>
           Verified
         </span>
-        <span className="inline-flex items-center px-2 py-1 rounded bg-yellow-100 text-yellow-800">
-          <span className="w-2 h-2 bg-yellow-500 rounded-full mr-2"></span>
-          Partially Verified
+        <span className="flex items-center text-yellow-400">
+          <span className="w-2 h-2 bg-yellow-500 rounded-full mr-2 shadow-[0_0_8px_rgba(234,179,8,0.6)]"></span>
+          Partial
         </span>
-        <span className="inline-flex items-center px-2 py-1 rounded bg-red-100 text-red-800">
-          <span className="w-2 h-2 bg-red-500 rounded-full mr-2"></span>
+        <span className="flex items-center text-red-400">
+          <span className="w-2 h-2 bg-red-500 rounded-full mr-2 shadow-[0_0_8px_rgba(239,68,68,0.6)]"></span>
           Hallucinated
+        </span>
+        <span className="flex items-center text-slate-400">
+          <span className="w-2 h-2 bg-slate-500 rounded-full mr-2 shadow-[0_0_8px_rgba(100,116,139,0.6)]"></span>
+          Insufficient
         </span>
       </div>
     </div>

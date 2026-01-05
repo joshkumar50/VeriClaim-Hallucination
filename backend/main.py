@@ -245,23 +245,24 @@ async def verify_text(request: VerificationRequest):
         # Execute concurrently
         verified_claims = await asyncio.gather(*[verify_single_claim(i, c) for i, c in enumerate(claims)])
         
-        # Calculate overall confidence
+        # Calculate overall trust score (Verified = 1.0, Partial = 0.5, Hallucinated/Insufficient = 0.0)
         if verified_claims:
-            overall_confidence = sum(c.confidence for c in verified_claims) / len(verified_claims)
+            score_map = {"Verified": 1.0, "Partially Verified": 0.5, "Insufficient Evidence": 0.0, "Hallucinated": 0.0}
+            overall_trust = sum(score_map.get(c.status, 0.0) for c in verified_claims) / len(verified_claims)
         else:
-            overall_confidence = 0.0
+            overall_trust = 0.0
         
         # Generate summary
         summary = {
             "verified": sum(1 for c in verified_claims if c.status == "Verified"),
             "partially_verified": sum(1 for c in verified_claims if c.status == "Partially Verified"),
-            "hallucinated": sum(1 for c in verified_claims if c.status == "Hallucinated")
+            "hallucinated": sum(1 for c in verified_claims if c.status == "Hallucinated" or c.status == "Insufficient Evidence")
         }
         
         return VerificationResponse(
             original_text=request.text,
             claims=verified_claims,
-            overall_confidence=overall_confidence,
+            overall_confidence=overall_trust,
             summary=summary
         )
     

@@ -1,0 +1,24 @@
+﻿[INFO] Ollama detected at http://localhost:11434
+[INFO] Initializing LOCAL embeddings (Sentence Transformers)
+[INFO] Loading local embeddings model: sentence-transformers/all-MiniLM-L6-v2
+[SUCCESS] Local embeddings ready!
+[INFO] Using Local Llama (Ollama) for text generation
+[INFO] NEWS API: Disabled temporarily (401 error with current key)
+[SUCCESS] AI Model: Initialized successfully via adapter (priortizing local)
+
+--- STEP 1: EXTRACTION ---
+[DEBUG] Claim Extraction Input: Elon Musk founded Apple in 1976. He also invented the lightbulb....
+[DEBUG] Raw Model Output:
+- Elon Musk founded Apple in 1976.
+- Elon Musk invented the lightbulb.
+Extracted: ['Elon Musk founded Apple in 1976.', 'Elon Musk invented the lightbulb.']
+
+--- TRACING CLAIM: Elon Musk founded Apple in 1976. ---
+Generated Queries: ['Elon Musk founding date', 'Apple co-founder', 'History of Apple Inc.']
+[INFO] Search Queries for 'Elon Musk founded Apple in 197...': ['Elon Musk founding date', 'Apple co-founder', 'Apple history']
+[INFO] Smart search failed, falling back to regex keywords...
+Retrieved 5 evidence snippets
+  Snippet: Elon Reeve Musk ( EE-lon; born June 28, 1971) is a businessman and entrepreneur known for his leader... (Rel: 0.90)
+  Snippet: Musk has been the wealthiest person in the world since 2021; as of December 2025, Forbes estimates h... (Rel: 0.90)
+Raw Verifier Output: {'verified': False, 'partially_verified': False, 'confidence': 1.0, 'reasoning': "The claim is clearly false and contradicts widely available information about Elon Musk's life and career. Apple was founded in 1976 by Steve Jobs, Steve Wozniak, and Ronald Wayne, not Elon Musk.", 'llm_status': 'Hallucinated'}
+
